@@ -89,8 +89,8 @@ async function runGallery(job, count) {
       outputDirectory: job.galleryDirectory,
       count,
       previewMaxDimension: 1600,
-      batchPlanner: async (imagePath, codexCount) => {
-        const batch = await createVariantPlansWithCodex(imagePath, codexCount);
+      batchPlanner: async (imagePath, counts) => {
+        const batch = await createVariantPlansWithCodex(imagePath, counts);
         job.stage = "rendering";
         job.progress = 48;
         job.message = `正在渲染 ${count} 个调色方向`;

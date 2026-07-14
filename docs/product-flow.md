@@ -5,8 +5,9 @@
 1. The user supplies one image.
 2. The interface keeps the original visible as the comparison reference.
 3. The backend returns 10–20 color-graded previews, 16 by default.
-4. Five cards are deterministic master-inspired presets. The remaining cards
-   are image-specific Codex proposals with meaningfully different intentions.
+4. Half the cards are selected from twelve deterministic master-inspired
+   presets. The other half are image-specific Codex proposals with meaningfully
+   different intentions and optional local RT-spot masks.
 5. The user clicks one card to select it.
 6. The backend replays the selected recipe against the original at full
    resolution and returns the final JPEG.
@@ -23,7 +24,14 @@ has chosen a direction.
 {
   "source": { "name": "input.jpg", "image": "original.jpg" },
   "count": 16,
-  "groups": { "masterPresetCount": 8, "codexCount": 8 },
+  "groups": { "masterPresetCount": 8, "codexCount": 8, "masterLibraryCount": 12 },
+  "sceneAnalysis": {
+    "scene": "...",
+    "lighting": "...",
+    "palette": "...",
+    "tonalRisks": "...",
+    "localOpportunities": ["..."]
+  },
   "previewMaxDimension": 1600,
   "variants": [
     {
@@ -33,7 +41,8 @@ has chosen a direction.
       "intent": "...",
       "preset": "doyle-neon",
       "image": "01-master-doyle-neon.jpg",
-      "plan": null
+      "plan": null,
+      "maskCount": 0
     },
     {
       "id": "codex-amber-rain-memory",
@@ -42,7 +51,8 @@ has chosen a direction.
       "intent": "...",
       "preset": "warm",
       "image": "08-codex-amber-rain-memory.jpg",
-      "plan": "08-codex-amber-rain-memory.jpg.plan.json"
+      "plan": "08-codex-amber-rain-memory.jpg.plan.json",
+      "maskCount": 2
     }
   ]
 }
@@ -62,9 +72,10 @@ not accept arbitrary PP3 paths or adjustment values from the browser.
 - Every Codex plan remains bounded by the same JSON Schema and runtime validator
   as single-image automatic mode.
 
-## Future masks
+## Local masks
 
-The gallery contract does not change when masks arrive. A later plan version may
-refer to validated subject, sky, or background operations; each card still has
-an id, preview, intent, and replayable plan. Mask generation should happen once
-per source image and be reused across all compatible variants.
+Each Codex plan may include up to three normalized ellipse or rectangle masks.
+The manifest exposes only `maskCount`; exact geometry stays in the validated,
+server-side plan file. Selection export replays that same plan at full
+resolution. The current masks use RawTherapee RT-spots and are deliberately not
+presented as semantic segmentation.

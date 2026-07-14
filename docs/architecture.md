@@ -7,7 +7,7 @@ processor. It returns an engine-neutral JSON document, which the RawTherapee
 adapter validates and converts to a partial PP3 profile.
 
 ```text
-image -> Codex -> AdjustmentPlan -> PP3 adapter -> rawtherapee-cli -> image
+image -> repo Skills + Codex -> AdjustmentPlan -> PP3 adapter -> rawtherapee-cli -> image
 ```
 
 The primary product path is a selection gallery rather than a single automatic
@@ -15,8 +15,8 @@ answer:
 
 ```text
 one image
-  -> five deterministic master-inspired previews
-  -> one Codex call returning 2-12 distinct plans
+  -> one Codex call returning scene analysis, a ranked master selection, and 5-10 distinct plans
+  -> 5-10 deterministic master-inspired previews selected from a 12-style library
   -> concurrent preview rendering
   -> manifest.json + 10-20 cards
   -> user selects one card
@@ -37,6 +37,7 @@ hybrid: image + locked style -> Codex correction -> style PP3 + correction PP3 -
 
 - Codex cannot return shell commands, code, arbitrary PP3 fields, or paths.
 - The JSON Schema and runtime validator are both authoritative.
+- Repository-scoped Skills live in `.agents/skills/` and are invoked explicitly.
 - Only the engine adapter knows RawTherapee parameter names.
 - Every automatic plan is persisted next to the rendered output.
 - Hybrid plans must return the exact preset locked by the caller.
@@ -49,13 +50,18 @@ highlight recovery, color management, local adjustments, and high-bit-depth
 output. Reimplementing those operations would add substantial color-science
 and compatibility work without differentiating the product.
 
-## Masking roadmap
+## Local masking
 
-The first milestone uses global RawTherapee adjustments. Semantic masks are a
-separate engine capability, not an LLM output format. When subject, person, or
-sky masks become part of the product, add a darktable adapter and pass external
-PNG/PFM masks through darktable's external raster-mask module. Keep the
-`AdjustmentPlan` independent of both PP3 and darktable XMP.
+An adjustment plan may contain up to three validated ellipse or rectangle
+regions in normalized image coordinates. The adapter converts them to
+RawTherapee Locallab RT-spots. RawTherapee combines spatial falloff with the
+reference hue, chroma, and luminance sampled at each center, then applies local
+exposure, lightness, contrast, and chroma.
+
+These spots are intentionally restrained and replayable. They are not semantic
+segmentation masks and should not be described as pixel-accurate person, hair,
+or sky selections. A future segmentation engine can add a new plan version
+without exposing arbitrary PP3 fields.
 
 ## Licensing boundary
 

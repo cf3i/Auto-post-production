@@ -20,7 +20,11 @@
         "fanho-noir",
         "moriyama-grit",
         "webb-sun",
-        "ghirri-pastel"
+        "ghirri-pastel",
+        "gruyaert-chroma",
+        "meyerowitz-cape",
+        "goldin-intimacy",
+        "kawauchi-illuminance"
       ]
     },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
@@ -56,7 +60,45 @@
         "green": { "type": "number", "minimum": 0.5, "maximum": 2.0 }
       },
       "required": ["mode", "temperature", "green"]
+    },
+    "localAdjustments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "mask": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "shape": { "type": "string", "enum": ["ellipse", "rectangle"] },
+              "centerX": { "type": "number", "minimum": 0, "maximum": 1 },
+              "centerY": { "type": "number", "minimum": 0, "maximum": 1 },
+              "width": { "type": "number", "minimum": 0.05, "maximum": 1 },
+              "height": { "type": "number", "minimum": 0.05, "maximum": 1 },
+              "feather": { "type": "number", "minimum": 0.1, "maximum": 1 },
+              "scope": { "type": "integer", "minimum": 5, "maximum": 100 }
+            },
+            "required": ["shape", "centerX", "centerY", "width", "height", "feather", "scope"]
+          },
+          "adjustments": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "exposureEv": { "type": "number", "minimum": -1, "maximum": 1 },
+              "lightness": { "type": "integer", "minimum": -30, "maximum": 30 },
+              "contrast": { "type": "integer", "minimum": -25, "maximum": 25 },
+              "chroma": { "type": "integer", "minimum": -25, "maximum": 25 }
+            },
+            "required": ["exposureEv", "lightness", "contrast", "chroma"]
+          }
+        },
+        "required": ["name", "reason", "mask", "adjustments"]
+      }
     }
   },
-  "required": ["version", "preset", "confidence", "summary", "global", "whiteBalance"]
+  "required": ["version", "preset", "confidence", "summary", "global", "whiteBalance", "localAdjustments"]
 }

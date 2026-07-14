@@ -1,31 +1,34 @@
-You are designing a contact sheet of genuinely different color-grading options
-for one photograph. Inspect the attached image and return exactly {{COUNT}}
-variants using the supplied JSON Schema.
+Use $lumen-read-photo first, then use $lumen-direct-color.
 
-The user will see all results together and choose one. Diversity is more useful
-than tiny numerical differences. Give every variant a short kebab-case id, a
-clear display title, a concise creative intent, and one valid adjustment plan.
-Write each display title, creative intent, and plan summary in Simplified
-Chinese. Keep only the machine-readable id in English kebab-case.
+Inspect the attached photograph and return one contact-sheet plan using the
+supplied JSON Schema. Return exactly {{MASTER_COUNT}} ranked masterPresetIds and
+exactly {{CODEX_COUNT}} Codex variants.
 
-Across the set, cover distinct but image-appropriate directions such as:
+Batch assignment: {{BATCH_BRIEF}}
 
-- faithful clean correction
-- bright editorial
-- warm nostalgic color
-- cool restrained color
-- rich dye-transfer color
-- muted painterly color
-- cinematic twilight
-- neon color separation
-- dramatic monochrome
-- another direction motivated by the actual image
+This is not a generic preset exercise. Ground sceneAnalysis in visible details
+from this photograph. Every variant intent and plan summary must mention a
+specific subject, region, light source, tonal problem, or color relationship
+that is actually visible. Write sceneAnalysis, display titles, intents, local
+mask names/reasons, and summaries in Simplified Chinese. Keep only machine ids
+in English kebab-case.
 
-Do not blindly include a direction that is clearly unsuitable. Replace it with
-a more relevant alternative. Avoid duplicate presets with nearly identical
-numbers. When two variants share a base preset, make their tonal, saturation,
-or white-balance intent meaningfully different.
+Choose masterPresetIds from the full master library described by the skill.
+Rank the most suitable first and maintain meaningful variety. The name-based
+presets are original approximations, not official artist products.
 
-The renderer applies the selected RawTherapee base preset first and the bounded
-global plan second. Preserve highlights and avoid accidental clipping. The
-name-based presets are original approximations, not official artist products.
+Across Codex variants, prioritize genuinely different, image-appropriate
+directions over tiny numerical changes. Use the scene analysis to decide which
+directions belong. Consider faithful correction, editorial light, warm or cool
+interpretations, dense or muted color, monochrome, and a direction motivated by
+the actual image—but never include one blindly.
+
+Use localAdjustments when a confidently located region benefits from a subject
+lift, highlight restraint, edge darkening, or selective color shaping. A local
+mask must have a concrete visual target and a restrained effect. Zero masks is
+valid for a truly global grade; never invent coordinates for an ambiguous
+subject. Preserve highlights, believable skin, and intentional mixed light.
+
+The renderer applies each selected RawTherapee base preset first and the bounded
+global and local plan second. Do not crop, retouch, denoise, sharpen, alter
+content, write files, or call other tools. Return only schema-valid JSON.

@@ -1,5 +1,8 @@
 "use client";
 
+/* Dynamic local/API image URLs cannot use Next's build-time image optimizer. */
+/* eslint-disable @next/next/no-img-element */
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent } from "react";
 
@@ -13,12 +16,20 @@ type Variant = {
   intent: string;
   preset: string;
   url: string;
+  maskCount: number;
 };
 
 type Manifest = {
   source: { name: string; url: string };
   count: number;
-  groups: { masterPresetCount: number; codexCount: number };
+  groups: { masterPresetCount: number; codexCount: number; masterLibraryCount: number };
+  sceneAnalysis: {
+    scene: string;
+    lighting: string;
+    palette: string;
+    tonalRisks: string;
+    localOpportunities: string[];
+  };
   variants: Variant[];
 };
 
@@ -51,6 +62,7 @@ function UploadMark() {
 export function ColorStudio() {
   const fileInput = useRef<HTMLInputElement>(null);
   const filmstrip = useRef<HTMLDivElement>(null);
+  const localPreviewRef = useRef<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [count, setCount] = useState(16);
@@ -64,22 +76,18 @@ export function ColorStudio() {
   const [isUploading, setIsUploading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [uiError, setUiError] = useState<string | null>(null);
+  const jobId = job?.id;
+  const jobStatus = job?.status;
+
+  useEffect(() => () => {
+    if (localPreviewRef.current) URL.revokeObjectURL(localPreviewRef.current);
+  }, []);
 
   useEffect(() => {
-    if (!file) {
-      setLocalPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setLocalPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  useEffect(() => {
-    if (!job || job.status === "ready" || job.status === "error") return;
+    if (!jobId || jobStatus === "ready" || jobStatus === "error") return;
     const timer = window.setInterval(async () => {
       try {
-        const response = await fetch(`${API_BASE}/api/jobs/${job.id}`);
+        const response = await fetch(`${API_BASE}/api/jobs/${jobId}`);
         if (!response.ok) throw new Error("无法读取生成进度");
         const next = await response.json() as Job;
         setJob(next);
@@ -91,7 +99,7 @@ export function ColorStudio() {
       }
     }, 1200);
     return () => window.clearInterval(timer);
-  }, [job?.id, job?.status]);
+  }, [jobId, jobStatus]);
 
   const manifest = job?.manifest;
   const selected = useMemo(
@@ -100,9 +108,12 @@ export function ColorStudio() {
   );
   const masterVariants = manifest?.variants.filter((variant) => variant.kind === "master-preset") ?? [];
   const codexVariants = manifest?.variants.filter((variant) => variant.kind === "codex") ?? [];
-  const visibleVariants = filter === "all"
-    ? manifest?.variants ?? []
-    : manifest?.variants.filter((variant) => variant.kind === filter) ?? [];
+  const visibleVariants = useMemo(
+    () => filter === "all"
+      ? manifest?.variants ?? []
+      : manifest?.variants.filter((variant) => variant.kind === filter) ?? [],
+    [filter, manifest],
+  );
   const selectedIndex = manifest?.variants.findIndex((variant) => variant.id === selectedId) ?? -1;
 
   useEffect(() => {
@@ -117,7 +128,7 @@ export function ColorStudio() {
   }, [selectedId, filter]);
 
   useEffect(() => {
-    if (job?.status !== "ready" || visibleVariants.length === 0) return;
+    if (jobStatus !== "ready" || visibleVariants.length === 0) return;
     function move(delta: number) {
       const current = visibleVariants.findIndex((variant) => variant.id === selectedId);
       const next = current < 0
@@ -155,7 +166,7 @@ export function ColorStudio() {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [job?.status, selectedId, visibleVariants]);
+  }, [jobStatus, selectedId, visibleVariants]);
 
   function chooseFile(nextFile?: File) {
     if (!nextFile) return;
@@ -164,6 +175,10 @@ export function ColorStudio() {
       return;
     }
     setUiError(null);
+    if (localPreviewRef.current) URL.revokeObjectURL(localPreviewRef.current);
+    const previewUrl = URL.createObjectURL(nextFile);
+    localPreviewRef.current = previewUrl;
+    setLocalPreview(previewUrl);
     setFile(nextFile);
   }
 
@@ -218,6 +233,9 @@ export function ColorStudio() {
   }
 
   function reset() {
+    if (localPreviewRef.current) URL.revokeObjectURL(localPreviewRef.current);
+    localPreviewRef.current = null;
+    setLocalPreview(null);
     setFile(null);
     setJob(null);
     setSelectedId(null);
@@ -256,7 +274,7 @@ export function ColorStudio() {
           <span className="brand-dot" />
           LUMEN
         </a>
-        <div className="privacy-note"><span />本地处理 · 原图不离开电脑</div>
+        <div className="privacy-note"><span />本地渲染 · 无自建上传服务</div>
       </header>
 
       <div id="top" className={`page-shell ${job?.status === "ready" ? "has-results" : ""}`}>
@@ -282,7 +300,6 @@ export function ColorStudio() {
               />
               {localPreview ? (
                 <div className="upload-preview">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={localPreview} alt="待处理照片预览" />
                   <div className="upload-file-copy">
                     <strong>{file?.name}</strong>
@@ -390,7 +407,7 @@ export function ColorStudio() {
                     </>
                   )}
                   <span className={`source-badge ${selected?.kind === "master-preset" ? "is-master" : "is-codex"}`}>
-                    {showOriginal ? "原图" : selected?.kind === "master-preset" ? "经典风格 · 固定预设" : "Codex · 照片定制"}
+                    {showOriginal ? "原图" : selected?.kind === "master-preset" ? "经典风格 · 画面匹配" : `Codex · 照片定制${selected?.maskCount ? ` · ${selected.maskCount} 个蒙版` : ""}`}
                   </span>
                 </div>
                 <div className="viewer-toolbar">
@@ -417,14 +434,18 @@ export function ColorStudio() {
               <aside className="selection-panel">
                 <div>
                   <span className={`selection-source ${selected?.kind === "master-preset" ? "is-master" : "is-codex"}`}>
-                    {selected?.kind === "master-preset" ? "固定经典风格" : "Codex 定制方案"}
+                    {selected?.kind === "master-preset" ? "大师启发风格" : "Codex 定制方案"}
                   </span>
                   <h2>{selected?.title}</h2>
                   <p>{selected?.intent}</p>
                 </div>
                 <div className="selection-meta">
                   <span>方案来源</span>
-                  <strong>{selected?.kind === "master-preset" ? "固定、可复现，不经过 Codex" : "根据当前照片的光线与色彩生成"}</strong>
+                  <strong>{selected?.kind === "master-preset"
+                    ? `从 ${manifest.groups.masterLibraryCount} 种风格中按当前画面匹配，参数固定可复现`
+                    : selected?.maskCount
+                      ? `根据当前照片生成，并使用 ${selected.maskCount} 个局部蒙版`
+                      : "根据当前照片生成；此方案判断全局调整更合适"}</strong>
                 </div>
                 <button className="studio-export" type="button" onClick={exportSelected} disabled={isExporting}>
                   {isExporting ? "正在渲染全尺寸…" : "导出全分辨率"}
@@ -455,7 +476,7 @@ export function ColorStudio() {
                     </span>
                     <span className="film-card-copy">
                       <strong>{variant.title}</strong>
-                      <small>{variant.kind === "master-preset" ? "固定预设" : "Codex 定制"}</small>
+                      <small>{variant.kind === "master-preset" ? "画面匹配预设" : variant.maskCount ? `Codex · ${variant.maskCount} 蒙版` : "Codex · 全局"}</small>
                     </span>
                   </button>
                 ))}

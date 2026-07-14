@@ -6,6 +6,55 @@ const WHITE_BALANCE_MODES = Object.freeze({
   custom: "Custom",
 });
 
+function normalizedCenter(value) {
+  return Math.round((value - 0.5) * 2000);
+}
+
+function normalizedHalfExtent(value) {
+  return Math.max(2, Math.round(value * 1000));
+}
+
+function localAdjustmentsToPP3(localAdjustments) {
+  if (localAdjustments.length === 0) return [];
+  const lines = ["[Locallab]", "Enabled=true", "Selspot=0"];
+  localAdjustments.forEach((local, index) => {
+    const mask = local.mask;
+    const adjustments = local.adjustments;
+    const halfWidth = normalizedHalfExtent(mask.width);
+    const halfHeight = normalizedHalfExtent(mask.height);
+    const feather = Math.round(mask.feather * 100);
+    lines.push(
+      `Name_${index}=Lumen mask ${index + 1}`,
+      `Isvisible_${index}=true`,
+      `Shape_${index}=${mask.shape === "ellipse" ? "ELI" : "RECT"}`,
+      `SpotMethod_${index}=norm`,
+      `ShapeMethod_${index}=SYM`,
+      `Loc_${index}=${halfWidth};${halfWidth};${halfHeight};${halfHeight};`,
+      `CenterX_${index}=${normalizedCenter(mask.centerX)}`,
+      `CenterY_${index}=${normalizedCenter(mask.centerY)}`,
+      `Circrad_${index}=18`,
+      `QualityMethod_${index}=enh`,
+      `ComplexMethod_${index}=mod`,
+      `Transit_${index}=${feather}`,
+      `Feather_${index}=${feather}`,
+      `Colorscope_${index}=${mask.scope}`,
+      `Activ_${index}=true`,
+      `Expcolor_${index}=true`,
+      `Lightness_${index}=${adjustments.lightness}`,
+      `Contrast_${index}=${adjustments.contrast}`,
+      `Chroma_${index}=${adjustments.chroma}`,
+      `Sensi_${index}=${mask.scope}`,
+      `Feathercol_${index}=${feather}`,
+      `Expexpose_${index}=true`,
+      `Expcomp_${index}=${adjustments.exposureEv}`,
+      `Sensiex_${index}=${mask.scope}`,
+      `Featherexp_${index}=${feather}`,
+    );
+  });
+  lines.push("");
+  return lines;
+}
+
 /** Convert the engine-neutral adjustment contract into a partial PP3 profile. */
 export function adjustmentPlanToPP3(plan) {
   validateAdjustmentPlan(plan);
@@ -32,6 +81,7 @@ export function adjustmentPlanToPP3(plan) {
     "Equal=1",
     "TemperatureBias=0",
     "",
+    ...localAdjustmentsToPP3(plan.localAdjustments),
   ].join("\n");
 }
 

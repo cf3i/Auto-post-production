@@ -69,6 +69,7 @@ test("hybrid mode locks the authored preset and layers Codex corrections after i
       black: 2,
     },
     whiteBalance: { mode: "camera", temperature: 6500, green: 1 },
+    localAdjustments: [],
   };
 
   try {

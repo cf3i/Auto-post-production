@@ -1,0 +1,6 @@
+interface:
+  display_name: "Lumen Scene Reader"
+  short_description: "Read a still image into a precise grading brief"
+  default_prompt: "Use $lumen-read-photo to analyze this photograph for image-specific color grading."
+policy:
+  allow_implicit_invocation: false

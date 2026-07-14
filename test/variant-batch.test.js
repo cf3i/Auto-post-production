@@ -22,20 +22,38 @@ function makeVariant(index) {
         black: index - 3,
       },
       whiteBalance: { mode: "camera", temperature: 6500, green: 1 },
+      localAdjustments: [],
     },
   };
 }
 
 test("validates an exact, distinct Codex variant batch", () => {
-  const batch = { version: "1.0", variants: Array.from({ length: 5 }, (_, i) => makeVariant(i + 1)) };
-  assert.equal(validateVariantBatch(batch, 5), batch);
+  const batch = makeBatch();
+  assert.equal(validateVariantBatch(batch, { variantCount: 5, masterCount: 5 }), batch);
 });
 
 test("rejects duplicate Codex variant plans", () => {
   const variants = Array.from({ length: 5 }, (_, i) => makeVariant(i + 1));
   variants[4].plan = structuredClone(variants[0].plan);
   assert.throws(
-    () => validateVariantBatch({ version: "1.0", variants }, 5),
+    () => validateVariantBatch({ ...makeBatch(), variants }, { variantCount: 5, masterCount: 5 }),
     /Duplicate adjustment plan/,
   );
 });
+
+function makeBatch() {
+  return {
+    version: "1.0",
+    sceneAnalysis: {
+      scene: "一个有明确主体的测试画面",
+      lighting: "侧向柔光",
+      palette: "暖灰与蓝色",
+      tonalRisks: "高光需要保护",
+      localOpportunities: ["左侧主体可轻微提亮"],
+    },
+    masterPresetIds: [
+      "doyle-neon", "eggleston-dye", "leiter-rain", "fanho-noir", "ghirri-pastel",
+    ],
+    variants: Array.from({ length: 5 }, (_, i) => makeVariant(i + 1)),
+  };
+}
