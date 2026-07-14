@@ -1,17 +1,57 @@
 import { validateAdjustmentPlan } from "./adjustment-plan.js";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MASTER_PRESET_IDS = new Set([
+  "doyle-neon", "eggleston-dye", "leiter-rain", "crewdson-twilight",
+  "fanho-noir", "moriyama-grit", "webb-sun", "ghirri-pastel",
+  "gruyaert-chroma", "meyerowitz-cape", "goldin-intimacy", "kawauchi-illuminance",
+]);
 
-export function validateVariantBatch(batch, expectedCount) {
+function validateText(value, name, maximum = 240) {
+  if (typeof value !== "string" || value.length < 1 || value.length > maximum) {
+    throw new Error(`${name} must contain between 1 and ${maximum} characters`);
+  }
+}
+
+export function validateVariantBatch(batch, { variantCount, masterCount }) {
   if (!batch || typeof batch !== "object" || Array.isArray(batch)) {
     throw new TypeError("Variant batch must be an object");
   }
-  const unknown = Object.keys(batch).filter((key) => !["version", "variants"].includes(key));
+  const unknown = Object.keys(batch)
+    .filter((key) => !["version", "sceneAnalysis", "masterPresetIds", "variants"].includes(key));
   if (unknown.length > 0) throw new Error(`Variant batch contains unknown fields: ${unknown.join(", ")}`);
   if (batch.version !== "1.0") throw new Error("Unsupported variant batch version");
   if (!Array.isArray(batch.variants)) throw new TypeError("variants must be an array");
-  if (batch.variants.length !== expectedCount) {
-    throw new Error(`Expected ${expectedCount} Codex variants, received ${batch.variants.length}`);
+  if (batch.variants.length !== variantCount) {
+    throw new Error(`Expected ${variantCount} Codex variants, received ${batch.variants.length}`);
+  }
+
+  const analysis = batch.sceneAnalysis;
+  if (!analysis || typeof analysis !== "object" || Array.isArray(analysis)) {
+    throw new TypeError("sceneAnalysis must be an object");
+  }
+  const analysisKeys = ["scene", "lighting", "palette", "tonalRisks", "localOpportunities"];
+  const analysisUnknown = Object.keys(analysis).filter((key) => !analysisKeys.includes(key));
+  if (analysisUnknown.length > 0) {
+    throw new Error(`sceneAnalysis contains unknown fields: ${analysisUnknown.join(", ")}`);
+  }
+  for (const key of analysisKeys.slice(0, 4)) validateText(analysis[key], `sceneAnalysis.${key}`);
+  if (!Array.isArray(analysis.localOpportunities) || analysis.localOpportunities.length > 3) {
+    throw new Error("sceneAnalysis.localOpportunities must be an array with at most 3 items");
+  }
+  analysis.localOpportunities.forEach((item, index) => (
+    validateText(item, `sceneAnalysis.localOpportunities[${index}]`, 180)
+  ));
+
+  if (!Array.isArray(batch.masterPresetIds) || batch.masterPresetIds.length !== masterCount) {
+    throw new Error(`Expected ${masterCount} master preset ids`);
+  }
+  const uniqueMasterIds = new Set(batch.masterPresetIds);
+  if (uniqueMasterIds.size !== batch.masterPresetIds.length) {
+    throw new Error("masterPresetIds must be unique");
+  }
+  for (const id of batch.masterPresetIds) {
+    if (!MASTER_PRESET_IDS.has(id)) throw new Error(`Unknown master preset id: ${id}`);
   }
 
   const ids = new Set();
@@ -45,6 +85,7 @@ export function validateVariantBatch(batch, expectedCount) {
       preset: variant.plan.preset,
       global: variant.plan.global,
       whiteBalance: variant.plan.whiteBalance,
+      localAdjustments: variant.plan.localAdjustments,
     });
     if (signatures.has(signature)) throw new Error(`Duplicate adjustment plan: ${variant.id}`);
     signatures.add(signature);

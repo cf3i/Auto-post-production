@@ -48,6 +48,26 @@ export const masterPresets = Object.freeze([
     title: "路易吉·吉里淡彩",
     intent: "柔和反差、抬起的黑位和克制粉彩，让日常景物安静而轻盈。",
   },
+  {
+    id: "gruyaert-chroma",
+    title: "哈里·格鲁亚特色块",
+    intent: "饱和而克制的色块、深阴影与电影感光线，让平常场景显出强烈的色彩结构。",
+  },
+  {
+    id: "meyerowitz-cape",
+    title: "乔尔·迈耶罗维茨海岬",
+    intent: "开阔通透的蓝色空气、温柔日光与明亮层次，保留彩色负片般的自然光感。",
+  },
+  {
+    id: "goldin-intimacy",
+    title: "南·戈尔丁亲密暖光",
+    intent: "保留室内混合光的暖色与浓度，让人物和日常瞬间呈现直接、亲密的气息。",
+  },
+  {
+    id: "kawauchi-illuminance",
+    title: "川内伦子照度",
+    intent: "被光浸透的轻柔色彩、细腻高光与低反差，让微小日常显得安静而有生命力。",
+  },
 ]);
 
 export function resolvePresetPath(name) {

@@ -21,6 +21,6 @@ test("server-renders the Lumen upload experience", async () => {
   assert.match(html, /一张照片/);
   assert.match(html, /多种可能/);
   assert.match(html, /生成数量/);
-  assert.match(html, /本地处理/);
+  assert.match(html, /本地渲染/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });

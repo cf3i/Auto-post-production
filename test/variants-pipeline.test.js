@@ -21,6 +21,7 @@ function makePlan(index) {
       black: index - 2,
     },
     whiteBalance: { mode: "camera", temperature: 6500, green: 1 },
+    localAdjustments: [],
   };
 }
 
@@ -52,9 +53,20 @@ test("generates a 10-image selection manifest from master and Codex variants", a
       inputPath,
       outputDirectory,
       count: 10,
-      batchPlanner: async (_image, count) => ({
+      batchPlanner: async (_image, { variantCount, masterCount }) => ({
         version: "1.0",
-        variants: Array.from({ length: count }, (_, index) => ({
+        sceneAnalysis: {
+          scene: "测试画面",
+          lighting: "柔和测试光",
+          palette: "中性色",
+          tonalRisks: "无明显风险",
+          localOpportunities: [],
+        },
+        masterPresetIds: [
+          "doyle-neon", "eggleston-dye", "leiter-rain", "crewdson-twilight",
+          "fanho-noir",
+        ].slice(0, masterCount),
+        variants: Array.from({ length: variantCount }, (_, index) => ({
           id: `choice-${index + 1}`,
           title: `Choice ${index + 1}`,
           intent: `Distinct grading direction ${index + 1}.`,
@@ -65,9 +77,9 @@ test("generates a 10-image selection manifest from master and Codex variants", a
 
     const manifest = JSON.parse(await readFile(result.manifestPath, "utf8"));
     assert.equal(manifest.count, 10);
-    assert.deepEqual(manifest.groups, { masterPresetCount: 8, codexCount: 2 });
-    assert.equal(manifest.variants.filter((item) => item.kind === "master-preset").length, 8);
-    assert.equal(manifest.variants.filter((item) => item.kind === "codex").length, 2);
+    assert.deepEqual(manifest.groups, { masterPresetCount: 5, codexCount: 5, masterLibraryCount: 12 });
+    assert.equal(manifest.variants.filter((item) => item.kind === "master-preset").length, 5);
+    assert.equal(manifest.variants.filter((item) => item.kind === "codex").length, 5);
     assert.equal(manifest.source.image, "original.jpg");
     assert.equal(manifest.previewMaxDimension, 1600);
     await access(path.join(outputDirectory, "original.jpg"));

@@ -82,6 +82,40 @@ subdued colors and an exceptional sense of color, space, and light.
 - https://www.museum-folkwang.de/en/exhibition/luigi-ghirri
 - https://fondazioneluigighirri.it/en/artist/biography
 
+## `gruyaert-chroma`
+
+Cinematic blocks of saturated color, deep shadow, and strong relationships
+between light, form, and movement. Magnum describes Harry Gruyaert as one of
+Europe's early photographers devoted entirely to color and emphasizes color,
+form, light, and movement in his work.
+
+- https://pro.magnumphotos.com/C.aspx?ERID=24KL53Z2PM&VF=MAGO31_9_VForm&VP3=CMS3
+
+## `meyerowitz-cape`
+
+Luminous open daylight, airy cyan-blue atmosphere, gentle warmth, and natural
+color density. The Art Institute of Chicago describes Joel Meyerowitz's work as
+richly saturated studies of daily life and landscapes under changing light.
+
+- https://www.artic.edu/artworks/159885/new-york-city
+
+## `goldin-intimacy`
+
+Warm available-light color, preserved mixed casts, saturated intimacy, and
+direct tonal density. The International Center of Photography describes work
+from Nan Goldin's *The Ballad of Sexual Dependency* as raw, color-saturated,
+and tender.
+
+- https://www.icp.org/sites/default/files/ICP%20Love%20Songs%20Expanded%20Release.pdf
+
+## `kawauchi-illuminance`
+
+High-key gentle color, delicate contrast, and highlights that feel suffused
+with light. The Shiga Museum of Art describes Rinko Kawauchi's expressive
+mastery of gentle color suffused with light.
+
+- https://www.shigamuseum.jp/en/exhibitions/6919/
+
 ## Hybrid behavior
 
 The style PP3 owns the creative tone and RGB curves. Codex receives the image

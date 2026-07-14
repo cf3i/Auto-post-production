@@ -1,0 +1,6 @@
+interface:
+  display_name: "Lumen Color Director"
+  short_description: "Design diverse still-photo grades and local masks"
+  default_prompt: "Use $lumen-direct-color to design image-specific grades and restrained local masks."
+policy:
+  allow_implicit_invocation: false

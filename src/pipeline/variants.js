@@ -58,10 +58,16 @@ export async function generateVariantGallery({
   const sourceCopyName = `original${sourceExtension}`;
   await copyFile(input, path.join(outputDir, sourceCopyName));
 
-  const codexCount = totalCount - masterPresets.length;
-  const batch = await batchPlanner(input, codexCount);
+  const masterCount = Math.floor(totalCount / 2);
+  const codexCount = totalCount - masterCount;
+  const batch = await batchPlanner(input, { variantCount: codexCount, masterCount });
+  const selectedMasterPresets = batch.masterPresetIds.map((id) => {
+    const preset = masterPresets.find((item) => item.id === id);
+    if (!preset) throw new Error(`Planner selected unknown master preset: ${id}`);
+    return preset;
+  });
   const tasks = [
-    ...masterPresets.map((preset) => ({
+    ...selectedMasterPresets.map((preset) => ({
       id: `master-${preset.id}`,
       kind: "master-preset",
       title: preset.title,
@@ -109,6 +115,7 @@ export async function generateVariantGallery({
       preset: task.preset,
       image: imageName,
       plan: render.planPath ? path.basename(render.planPath) : null,
+      maskCount: task.plan?.localAdjustments.length ?? 0,
     };
   });
 
@@ -121,9 +128,11 @@ export async function generateVariantGallery({
     },
     count: rendered.length,
     groups: {
-      masterPresetCount: masterPresets.length,
+      masterPresetCount: selectedMasterPresets.length,
       codexCount,
+      masterLibraryCount: masterPresets.length,
     },
+    sceneAnalysis: batch.sceneAnalysis,
     previewMaxDimension,
     variants: rendered,
   };

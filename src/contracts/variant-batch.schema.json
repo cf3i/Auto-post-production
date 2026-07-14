@@ -4,6 +4,35 @@
   "additionalProperties": false,
   "properties": {
     "version": { "type": "string", "const": "1.0" },
+    "sceneAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scene": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "lighting": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "palette": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "tonalRisks": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "localOpportunities": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "type": "string", "minLength": 1, "maxLength": 180 }
+        }
+      },
+      "required": ["scene", "lighting", "palette", "tonalRisks", "localOpportunities"]
+    },
+    "masterPresetIds": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "enum": [
+          "doyle-neon", "eggleston-dye", "leiter-rain", "crewdson-twilight",
+          "fanho-noir", "moriyama-grit", "webb-sun", "ghirri-pastel",
+          "gruyaert-chroma", "meyerowitz-cape", "goldin-intimacy", "kawauchi-illuminance"
+        ]
+      }
+    },
     "variants": {
       "type": "array",
       "minItems": 2,
@@ -25,7 +54,7 @@
       }
     }
   },
-  "required": ["version", "variants"],
+  "required": ["version", "sceneAnalysis", "masterPresetIds", "variants"],
   "$defs": {
     "adjustmentPlan": {
       "type": "object",
@@ -38,7 +67,8 @@
             "natural", "portrait", "landscape", "cinematic", "warm",
             "black-and-white", "doyle-neon", "eggleston-dye", "leiter-rain",
             "crewdson-twilight", "fanho-noir", "moriyama-grit",
-            "webb-sun", "ghirri-pastel"
+            "webb-sun", "ghirri-pastel", "gruyaert-chroma", "meyerowitz-cape",
+            "goldin-intimacy", "kawauchi-illuminance"
           ]
         },
         "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
@@ -69,9 +99,47 @@
             "green": { "type": "number", "minimum": 0.5, "maximum": 2.0 }
           },
           "required": ["mode", "temperature", "green"]
+        },
+        "localAdjustments": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "reason": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "mask": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "shape": { "type": "string", "enum": ["ellipse", "rectangle"] },
+                  "centerX": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "centerY": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "width": { "type": "number", "minimum": 0.05, "maximum": 1 },
+                  "height": { "type": "number", "minimum": 0.05, "maximum": 1 },
+                  "feather": { "type": "number", "minimum": 0.1, "maximum": 1 },
+                  "scope": { "type": "integer", "minimum": 5, "maximum": 100 }
+                },
+                "required": ["shape", "centerX", "centerY", "width", "height", "feather", "scope"]
+              },
+              "adjustments": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "exposureEv": { "type": "number", "minimum": -1, "maximum": 1 },
+                  "lightness": { "type": "integer", "minimum": -30, "maximum": 30 },
+                  "contrast": { "type": "integer", "minimum": -25, "maximum": 25 },
+                  "chroma": { "type": "integer", "minimum": -25, "maximum": 25 }
+                },
+                "required": ["exposureEv", "lightness", "contrast", "chroma"]
+              }
+            },
+            "required": ["name", "reason", "mask", "adjustments"]
+          }
         }
       },
-      "required": ["version", "preset", "confidence", "summary", "global", "whiteBalance"]
+      "required": ["version", "preset", "confidence", "summary", "global", "whiteBalance", "localAdjustments"]
     }
   }
 }
