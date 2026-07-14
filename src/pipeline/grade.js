@@ -14,6 +14,7 @@ export async function gradeImage({
   planOutputPath,
   planner = createAdjustmentPlanWithCodex,
   maxDimension,
+  signal,
 }) {
   const input = path.resolve(inputPath);
   const output = path.resolve(outputPath);
@@ -27,7 +28,9 @@ export async function gradeImage({
   try {
     const profiles = [];
     if (mode === "auto" || mode === "hybrid") {
-      plan = await planner(input, mode === "hybrid" ? { lockedPreset: preset } : {});
+      const plannerOptions = mode === "hybrid" ? { lockedPreset: preset } : {};
+      if (signal !== undefined) plannerOptions.signal = signal;
+      plan = await planner(input, plannerOptions);
       selectedPreset = mode === "hybrid" ? preset : plan.preset;
       savedPlanPath = path.resolve(planOutputPath ?? `${output}.plan.json`);
       await mkdir(path.dirname(savedPlanPath), { recursive: true });
@@ -52,6 +55,7 @@ export async function gradeImage({
       inputPath: input,
       outputPath: output,
       profiles,
+      signal,
     });
     return { ...render, mode, preset: selectedPreset, planPath: savedPlanPath, plan };
   } finally {

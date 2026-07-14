@@ -48,9 +48,16 @@
           },
           "title": { "type": "string", "minLength": 1, "maxLength": 80 },
           "intent": { "type": "string", "minLength": 1, "maxLength": 180 },
+          "creativeAxis": {
+            "type": "string",
+            "enum": [
+              "faithful", "luminous", "warm", "cool", "muted",
+              "bold", "monochrome", "cinematic", "nostalgic", "experimental"
+            ]
+          },
           "plan": { "$ref": "#/$defs/adjustmentPlan" }
         },
-        "required": ["id", "title", "intent", "plan"]
+        "required": ["id", "title", "intent", "creativeAxis", "plan"]
       }
     }
   },

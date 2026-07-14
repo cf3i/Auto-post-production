@@ -6,6 +6,10 @@ exactly {{CODEX_COUNT}} Codex variants.
 
 Batch assignment: {{BATCH_BRIEF}}
 
+Every variant must use a different creativeAxis from the axes assigned in the
+batch brief. The axis is a product diversity contract, not permission to force
+an unsuitable effect; interpret it specifically for the visible photograph.
+
 This is not a generic preset exercise. Ground sceneAnalysis in visible details
 from this photograph. Every variant intent and plan summary must mention a
 specific subject, region, light source, tonal problem, or color relationship
