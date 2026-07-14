@@ -1,0 +1,18 @@
+{
+  "name": "auto-post-production",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "doctor": "node src/cli.js doctor",
+    "grade": "node src/cli.js process",
+    "variants": "node src/cli.js variants",
+    "select": "node src/cli.js select",
+    "ui-api": "node src/ui-server.js",
+    "ui": "node src/start-ui.js",
+    "test": "node --test test/*.test.js"
+  }
+}

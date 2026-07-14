@@ -1,0 +1,26 @@
+[Exposure]
+Auto=false
+Compensation=-0.15
+Brightness=-2
+Contrast=18
+Saturation=8
+Black=5
+HighlightCompr=32
+HighlightComprThreshold=0
+ShadowCompr=10
+CurveMode=FilmLike
+Curve=1;0;0.015;0.18;0.11;0.5;0.51;0.82;0.9;1;1;
+
+[RGB Curves]
+Enabled=true
+LumaMode=false
+rCurve=1;0;0;0.2;0.15;0.5;0.47;0.78;0.84;1;1;
+gCurve=1;0;0.025;0.2;0.25;0.5;0.56;0.8;0.82;1;0.98;
+bCurve=1;0;0.05;0.2;0.27;0.5;0.53;0.8;0.75;1;0.96;
+
+[Vibrance]
+Enabled=true
+Pastels=8
+Saturated=4
+ProtectSkins=true
+AvoidColorShift=true

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "const": "1.0" },
+    "variants": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 48
+          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "intent": { "type": "string", "minLength": 1, "maxLength": 180 },
+          "plan": { "$ref": "#/$defs/adjustmentPlan" }
+        },
+        "required": ["id", "title", "intent", "plan"]
+      }
+    }
+  },
+  "required": ["version", "variants"],
+  "$defs": {
+    "adjustmentPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "const": "1.0" },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "natural", "portrait", "landscape", "cinematic", "warm",
+            "black-and-white", "doyle-neon", "eggleston-dye", "leiter-rain",
+            "crewdson-twilight", "fanho-noir", "moriyama-grit",
+            "webb-sun", "ghirri-pastel"
+          ]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "global": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exposureEv": { "type": "number", "minimum": -1.5, "maximum": 1.5 },
+            "brightness": { "type": "integer", "minimum": -20, "maximum": 20 },
+            "contrast": { "type": "integer", "minimum": -30, "maximum": 30 },
+            "saturation": { "type": "integer", "minimum": -25, "maximum": 25 },
+            "highlightCompression": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "shadowCompression": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "black": { "type": "integer", "minimum": -20, "maximum": 20 }
+          },
+          "required": [
+            "exposureEv", "brightness", "contrast", "saturation",
+            "highlightCompression", "shadowCompression", "black"
+          ]
+        },
+        "whiteBalance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "type": "string", "enum": ["camera", "auto", "custom"] },
+            "temperature": { "type": "integer", "minimum": 2000, "maximum": 12000 },
+            "green": { "type": "number", "minimum": 0.5, "maximum": 2.0 }
+          },
+          "required": ["mode", "temperature", "green"]
+        }
+      },
+      "required": ["version", "preset", "confidence", "summary", "global", "whiteBalance"]
+    }
+  }
+}
