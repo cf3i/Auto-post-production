@@ -1,0 +1,18 @@
+[Exposure]
+Auto=false
+Compensation=0.1
+Brightness=2
+Contrast=6
+Saturation=5
+Black=0
+HighlightCompr=20
+HighlightComprThreshold=0
+ShadowCompr=12
+
+[White Balance]
+Enabled=true
+Setting=Custom
+Temperature=7200
+Green=1
+Equal=1
+TemperatureBias=0

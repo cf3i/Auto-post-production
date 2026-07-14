@@ -1,0 +1,10 @@
+[Exposure]
+Auto=false
+Compensation=-0.1
+Brightness=-2
+Contrast=16
+Saturation=-8
+Black=4
+HighlightCompr=30
+HighlightComprThreshold=0
+ShadowCompr=20

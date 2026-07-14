@@ -1,0 +1,26 @@
+[Exposure]
+Auto=false
+Compensation=-0.1
+Brightness=-2
+Contrast=22
+Saturation=14
+Black=8
+HighlightCompr=34
+HighlightComprThreshold=0
+ShadowCompr=5
+CurveMode=SatAndValueBlending
+Curve=1;0;0;0.16;0.07;0.48;0.51;0.78;0.92;1;1;
+
+[RGB Curves]
+Enabled=true
+LumaMode=false
+rCurve=1;0;0.015;0.2;0.16;0.5;0.55;0.8;0.9;1;1;
+gCurve=1;0;0.025;0.2;0.19;0.5;0.51;0.8;0.79;1;0.98;
+bCurve=1;0;0.055;0.2;0.25;0.5;0.47;0.8;0.7;1;0.94;
+
+[Vibrance]
+Enabled=true
+Pastels=8
+Saturated=12
+ProtectSkins=true
+AvoidColorShift=false
