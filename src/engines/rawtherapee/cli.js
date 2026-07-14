@@ -9,19 +9,33 @@ const MACOS_CANDIDATES = [
   "/Applications/RawTherapee.app/Contents/MacOS/rawtherapee-cli",
 ];
 
-function run(command, args, { timeoutMs = 120_000 } = {}) {
+function run(command, args, { timeoutMs = 120_000, signal: optionsSignal } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
-    const timer = setTimeout(() => child.kill("SIGTERM"), timeoutMs);
+    let timedOut = false;
+    let aborted = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+    }, timeoutMs);
+    const onAbort = () => {
+      aborted = true;
+      child.kill("SIGTERM");
+    };
+    if (optionsSignal?.aborted) onAbort();
+    else optionsSignal?.addEventListener("abort", onAbort, { once: true });
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
     child.on("error", reject);
-    child.on("close", (code, signal) => {
+    child.on("close", (code, closeSignal) => {
       clearTimeout(timer);
+      optionsSignal?.removeEventListener("abort", onAbort);
+      if (aborted) return reject(optionsSignal.reason ?? new DOMException("Cancelled", "AbortError"));
+      if (timedOut) return reject(new Error(`${command} timed out after ${Math.round(timeoutMs / 1000)} seconds`));
       if (code === 0) return resolve({ stdout, stderr });
-      reject(new Error(`${command} failed (${signal ?? code}): ${stderr || stdout}`));
+      reject(new Error(`${command} failed (${closeSignal ?? code}): ${stderr || stdout}`));
     });
   });
 }
@@ -100,6 +114,6 @@ export function buildRawTherapeeArguments({ inputPath, outputPath, profiles, qua
 export async function renderWithRawTherapee(options) {
   const command = await resolveRawTherapeeCli();
   const args = buildRawTherapeeArguments(options);
-  await run(command, args);
+  await run(command, args, { signal: options.signal });
   return { engine: "rawtherapee", command, outputPath: options.outputPath };
 }

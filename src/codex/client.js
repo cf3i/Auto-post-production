@@ -13,7 +13,7 @@ const SCHEMA_PATH = path.resolve(HERE, "../contracts/adjustment-plan.schema.json
 const VARIANTS_PROMPT_PATH = path.join(HERE, "variants-prompt.md");
 const VARIANTS_SCHEMA_PATH = path.resolve(HERE, "../contracts/variant-batch.schema.json");
 
-function runCodex(args, timeoutMs = 180_000) {
+function runCodex(args, timeoutMs = 180_000, { signal: optionsSignal } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn("codex", args, {
       cwd: ROOT,
@@ -22,15 +22,26 @@ function runCodex(args, timeoutMs = 180_000) {
     let stdout = "";
     let stderr = "";
     let timedOut = false;
+    let aborted = false;
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill("SIGTERM");
     }, timeoutMs);
+    const onAbort = () => {
+      aborted = true;
+      child.kill("SIGTERM");
+    };
+    if (optionsSignal?.aborted) onAbort();
+    else optionsSignal?.addEventListener("abort", onAbort, { once: true });
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
     child.on("error", reject);
     child.on("close", (code, signal) => {
       clearTimeout(timer);
+      optionsSignal?.removeEventListener("abort", onAbort);
+      if (aborted) {
+        return reject(optionsSignal.reason ?? new DOMException("Cancelled", "AbortError"));
+      }
       if (timedOut) {
         return reject(new Error(`Codex planning timed out after ${Math.round(timeoutMs / 1000)} seconds`));
       }
@@ -60,7 +71,7 @@ async function readCodexJson(outputPath, result, label) {
   }
 }
 
-export async function createAdjustmentPlanWithCodex(imagePath, { lockedPreset } = {}) {
+export async function createAdjustmentPlanWithCodex(imagePath, { lockedPreset, signal } = {}) {
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "auto-grade-codex-"));
   const outputPath = path.join(temporaryDirectory, "adjustment-plan.json");
   try {
@@ -83,7 +94,7 @@ export async function createAdjustmentPlanWithCodex(imagePath, { lockedPreset } 
       "--output-last-message",
       outputPath,
       prompt,
-    ]);
+    ], 180_000, { signal });
 
     const plan = validateAdjustmentPlan(await readCodexJson(outputPath, result, "an adjustment plan"));
     if (lockedPreset && plan.preset !== lockedPreset) {
@@ -95,7 +106,7 @@ export async function createAdjustmentPlanWithCodex(imagePath, { lockedPreset } 
   }
 }
 
-async function createVariantBatchChunk(imagePath, { variantCount, masterCount, batchBrief }) {
+async function createVariantBatchChunk(imagePath, { variantCount, masterCount, batchBrief, signal }) {
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "auto-grade-variants-"));
   const outputPath = path.join(temporaryDirectory, "variant-batch.json");
   const schemaPath = path.join(temporaryDirectory, "variant-batch.schema.json");
@@ -126,7 +137,7 @@ async function createVariantBatchChunk(imagePath, { variantCount, masterCount, b
       "--output-last-message",
       outputPath,
       prompt,
-    ], 360_000);
+    ], 360_000, { signal });
 
     const batch = await readCodexJson(outputPath, result, "a variant batch");
     return validateVariantBatch(batch, { variantCount, masterCount });
@@ -135,7 +146,7 @@ async function createVariantBatchChunk(imagePath, { variantCount, masterCount, b
   }
 }
 
-export async function createVariantPlansWithCodex(imagePath, { variantCount, masterCount }) {
+export async function createVariantPlansWithCodex(imagePath, { variantCount, masterCount, signal }) {
   if (!Number.isInteger(variantCount) || variantCount < 2 || variantCount > 12) {
     throw new RangeError("Codex variant count must be between 2 and 12");
   }
@@ -147,7 +158,11 @@ export async function createVariantPlansWithCodex(imagePath, { variantCount, mas
     ? [{
       variantCount,
       masterCount,
-      batchBrief: "Cover the full relevant range for this image. Prefix every variant id with `full-`.",
+      batchBrief: [
+        "Cover the full relevant range for this image.",
+        `Use these creativeAxis values exactly once each: ${["faithful", "luminous", "warm", "cool", "monochrome"].slice(0, variantCount).join(", ")}.`,
+        "Prefix every variant id with `full-`.",
+      ].join(" "),
     }]
     : [
       {
@@ -156,6 +171,7 @@ export async function createVariantPlansWithCodex(imagePath, { variantCount, mas
         batchBrief: [
           "This is the core half of a larger contact sheet.",
           "Prioritize faithful correction, luminous/editorial, warm, and natural narrative directions.",
+          `Use these creativeAxis values exactly once each: ${["faithful", "luminous", "warm", "nostalgic", "cinematic"].slice(0, Math.ceil(variantCount / 2)).join(", ")}.`,
           "Prefix every variant id with `core-`.",
         ].join(" "),
       },
@@ -165,13 +181,14 @@ export async function createVariantPlansWithCodex(imagePath, { variantCount, mas
         batchBrief: [
           "This is the alternative half of a larger contact sheet.",
           "Prioritize cool restrained, muted painterly, bold color-separation, and monochrome directions.",
+          `Use these creativeAxis values exactly once each: ${["cool", "muted", "bold", "monochrome", "experimental"].slice(0, Math.floor(variantCount / 2)).join(", ")}.`,
           "Prefix every variant id with `alt-`.",
         ].join(" "),
       },
     ];
 
   const chunks = await Promise.all(chunkSpecs.map((spec) => (
-    createVariantBatchChunk(imagePath, spec)
+    createVariantBatchChunk(imagePath, { ...spec, signal })
   )));
   if (chunks.length === 1) return chunks[0];
 

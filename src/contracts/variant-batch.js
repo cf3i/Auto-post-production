@@ -6,6 +6,10 @@ const MASTER_PRESET_IDS = new Set([
   "fanho-noir", "moriyama-grit", "webb-sun", "ghirri-pastel",
   "gruyaert-chroma", "meyerowitz-cape", "goldin-intimacy", "kawauchi-illuminance",
 ]);
+const CREATIVE_AXES = new Set([
+  "faithful", "luminous", "warm", "cool", "muted",
+  "bold", "monochrome", "cinematic", "nostalgic", "experimental",
+]);
 
 function validateText(value, name, maximum = 240) {
   if (typeof value !== "string" || value.length < 1 || value.length > maximum) {
@@ -56,13 +60,14 @@ export function validateVariantBatch(batch, { variantCount, masterCount }) {
 
   const ids = new Set();
   const titles = new Set();
+  const axes = new Set();
   const signatures = new Set();
   for (const variant of batch.variants) {
     if (!variant || typeof variant !== "object" || Array.isArray(variant)) {
       throw new TypeError("Each variant must be an object");
     }
     const variantUnknown = Object.keys(variant)
-      .filter((key) => !["id", "title", "intent", "plan"].includes(key));
+      .filter((key) => !["id", "title", "intent", "creativeAxis", "plan"].includes(key));
     if (variantUnknown.length > 0) {
       throw new Error(`Variant contains unknown fields: ${variantUnknown.join(", ")}`);
     }
@@ -75,10 +80,15 @@ export function validateVariantBatch(batch, { variantCount, masterCount }) {
     if (typeof variant.intent !== "string" || variant.intent.length < 1 || variant.intent.length > 180) {
       throw new Error("Variant intent must contain between 1 and 180 characters");
     }
+    if (!CREATIVE_AXES.has(variant.creativeAxis)) {
+      throw new Error(`Unknown creative axis: ${variant.creativeAxis}`);
+    }
     if (ids.has(variant.id)) throw new Error(`Duplicate variant id: ${variant.id}`);
     if (titles.has(variant.title)) throw new Error(`Duplicate variant title: ${variant.title}`);
+    if (axes.has(variant.creativeAxis)) throw new Error(`Duplicate creative axis: ${variant.creativeAxis}`);
     ids.add(variant.id);
     titles.add(variant.title);
+    axes.add(variant.creativeAxis);
 
     validateAdjustmentPlan(variant.plan);
     const signature = JSON.stringify({

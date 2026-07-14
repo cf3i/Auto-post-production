@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { validateVariantBatch } from "../src/contracts/variant-batch.js";
 
 function makeVariant(index) {
+  const axes = ["faithful", "luminous", "warm", "cool", "monochrome"];
   return {
     id: `choice-${index}`,
     title: `Choice ${index}`,
     intent: `A meaningfully different grading direction number ${index}.`,
+    creativeAxis: axes[index - 1],
     plan: {
       version: "1.0",
       preset: ["natural", "portrait", "landscape", "cinematic", "warm"][index - 1],
@@ -38,6 +40,15 @@ test("rejects duplicate Codex variant plans", () => {
   assert.throws(
     () => validateVariantBatch({ ...makeBatch(), variants }, { variantCount: 5, masterCount: 5 }),
     /Duplicate adjustment plan/,
+  );
+});
+
+test("rejects duplicate creative axes even when parameters differ", () => {
+  const variants = Array.from({ length: 5 }, (_, i) => makeVariant(i + 1));
+  variants[4].creativeAxis = variants[0].creativeAxis;
+  assert.throws(
+    () => validateVariantBatch({ ...makeBatch(), variants }, { variantCount: 5, masterCount: 5 }),
+    /Duplicate creative axis/,
   );
 });
 

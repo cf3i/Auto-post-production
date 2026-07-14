@@ -15,11 +15,12 @@ answer:
 
 ```text
 one image
-  -> one Codex call returning scene analysis, a ranked master selection, and 5-10 distinct plans
-  -> 5-10 deterministic master-inspired previews selected from a 12-style library
-  -> concurrent preview rendering
+  -> four instant classic previews render in parallel with Codex planning
+  -> Codex returns scene analysis, a ranked master selection, and 5-10 distinct plans
+  -> the selected classic set and image-specific plans stream into a partial manifest
   -> manifest.json + 10-20 cards
   -> user selects one card
+  -> optional deterministic four-way refinement around that direction
   -> full-resolution render of the exact selected recipe
 ```
 
@@ -42,6 +43,8 @@ hybrid: image + locked style -> Codex correction -> style PP3 + correction PP3 -
 - Every automatic plan is persisted next to the rendered output.
 - Hybrid plans must return the exact preset locked by the caller.
 - Rendering happens in a child process with an argument array, never a shell.
+- Codex and RawTherapee child processes receive cancellation signals.
+- UI jobs persist atomically on disk and are restored when the local service starts.
 
 ## Why not a custom color engine
 
